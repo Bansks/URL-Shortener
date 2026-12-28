@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -47,15 +45,18 @@ public class HomeController {
 		}
 
 		ShortUrl shortUrl = urlShortenerService.createShortUrl(request.getUrl());
+		// Prefix generated links with /r/ to match the redirect mapping and avoid colliding with root paths
 		String generatedUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-				.path("/{shortCode}")
+				.path("/r/{shortCode}")
 				.buildAndExpand(shortUrl.getShortUrl())
 				.toUriString();
 		model.addAttribute("shortUrl", generatedUrl);
 		return "index";
 	}
 
-	@RequestMapping(path = "/{shortCode}", method = {RequestMethod.GET, RequestMethod.POST})
+	// Prefix with /r/ and restrict to GET so this route doesn't hijack static assets
+	// (/styles.css, /script.js, /favicon.ico) or other root routes like /shorten
+	@GetMapping("/r/{shortCode}")
 	public ResponseEntity<Void> redirectToOriginalUrl(@PathVariable String shortCode) {
 		String originalUrl = urlShortenerService.getOriginalUrl(shortCode)
 				.orElseThrow(() -> new ResponseStatusException(
