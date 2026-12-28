@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Shortener</title>
+</head>
+<body>
+<main>
+    <h1>Make your URL shorter</h1>
+    <p class="intro">Paste a long link below and get a compact URL that’s easy to share.</p>
+
+    <form th:action="@{/shorten}" th:object="${shortenUrlRequest}" method="post">
+        <label for="url">Destination URL</label>
+        <input id="url" type="url" th:field="*{url}" placeholder="https://example.com/page"
+               required autocomplete="url">
+        <p class="error" th:if="${#fields.hasErrors('url')}" th:errors="*{url}"></p>
+        <button type="submit">Shorten URL</button>
+    </form>
+
+    <section class="result" th:if="${shortUrl}" aria-live="polite">
+        <h2>Your short URL is ready</h2>
+        <a th:href="${shortUrl}" th:text="${shortUrl}"></a>
+    </section>
+</main>
+</body>
+</html>
